@@ -1583,6 +1583,7 @@ async function loadMe() {
   state.me = await api('/api/me');
   $('settings-account').textContent = 'Angemeldet als ' + state.me.email;
   $('sidebar-account').textContent = state.me.email;
+  $('sidebar-account').title = 'Angemeldet als ' + state.me.email;
   $('sidebar-logout').title = 'Abmelden (' + state.me.email + ')';
 }
 

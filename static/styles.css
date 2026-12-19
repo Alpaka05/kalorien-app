@@ -1120,6 +1120,28 @@ button.tab.active .tab-pill { background: var(--muted-bg); }
   .side-link svg { flex: none; display: block; }
   .side-link span { overflow: hidden; text-overflow: ellipsis; }
 
+  /* Konto: die E-Mail ist reine Anzeige. Der Abmeldeknopf rechts daneben
+     erscheint erst beim Überfahren (oder per Tastatur), damit ein Klick auf
+     die E-Mail nie versehentlich abmeldet. */
+  .side-account {
+    display: flex; align-items: center; gap: 4px;
+    height: 38px; padding: 0 3px 0 10px; border-radius: var(--radius);
+    color: var(--text-secondary); font-size: 14.5px; white-space: nowrap;
+  }
+  .side-account-id { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+  .side-account-id svg { flex: none; display: block; }
+  .side-account-id span { overflow: hidden; text-overflow: ellipsis; }
+  button.side-logout {
+    flex: none; opacity: 0; pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease);
+  }
+  .side-account:hover button.side-logout,
+  .side-account:focus-within button.side-logout { opacity: 1; pointer-events: auto; }
+  /* Ohne Maus (Tablet quer) gibt es kein Überfahren: dann immer sichtbar. */
+  @media (hover: none) {
+    button.side-logout { opacity: 1; pointer-events: auto; }
+  }
+
   /* Schmal: nur Symbole, mittig. Die Beschriftung bleibt für Screenreader
      erhalten, title zeigt sie beim Überfahren. */
   @container sidebar (max-width: 120px) {
@@ -1128,6 +1150,11 @@ button.tab.active .tab-pill { background: var(--muted-bg); }
       position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
     }
     button.tab, a.side-link, button.side-link { justify-content: center; padding: 0; }
+    /* Für die E-Mail ist kein Platz: hier steht nur der Abmeldeknopf mit
+       seinem eigenen Symbol, die Adresse zeigt sein title. */
+    .side-account { justify-content: center; padding: 0; }
+    .side-account-id { display: none; }
+    button.side-logout { opacity: 1; pointer-events: auto; width: 38px; height: 38px; border-radius: var(--radius); }
     .tab-badge { position: absolute; top: 2px; right: 6px; margin: 0; min-width: 16px; height: 16px; line-height: 16px; font-size: 10px; }
   }
 
