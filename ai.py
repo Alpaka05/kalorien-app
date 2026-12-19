@@ -40,24 +40,31 @@ CLAUDE_EFFORT = os.environ.get("AI_CLAUDE_EFFORT", "").strip().lower()
 if CLAUDE_EFFORT not in ("low", "medium", "high", "xhigh", "max"):
     CLAUDE_EFFORT = "medium"
 # Muss vor dem Proxy-Timeout fertig sein, und danach bleibt noch Zeit für den
-# Rückfall auf Gemini (TOTAL_DEADLINE gilt für beides zusammen).
-CLAUDE_TIMEOUT = 30.0
+# Rückfall auf Gemini (TOTAL_DEADLINE gilt für beides zusammen): nach 20 s
+# Claude reicht der Rest für das Gemini-Hauptmodell und Flash-Lite. Normale
+# Antworten von Claude kommen nach 4–11 s.
+CLAUDE_TIMEOUT = 20.0
 
 # Gemini Flash als Standard: im Free Tier von Google AI Studio kostenlos und
 # für Kalorienschätzungen mehr als ausreichend. Über GEMINI_MODEL umstellbar,
-# z. B. auf gemini-2.5-flash-lite, wenn das Tageslimit des Free Tiers knapp
+# z. B. auf gemini-3.5-flash-lite, wenn das Tageslimit des Free Tiers knapp
 # wird (Flash-Lite hat dort das großzügigste Kontingent).
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash").strip()
 
 # Im Free Tier ist das neueste Modell zu Stoßzeiten oft überlastet und antwortet
-# mit 503 "high demand" – nicht für Sekunden, sondern für Minuten. Statt zu
-# warten weicht die App auf die nächsten Modelle der Liste aus; die sind älter,
-# aber für eine Kalorienschätzung völlig ausreichend. Reihenfolge = Priorität.
+# mit 503 "high demand" oder hängt ohne Antwort – nicht für Sekunden, sondern
+# für Minuten. Statt zu warten weicht die App auf die nächsten Modelle der Liste
+# aus; die sind älter, aber für eine Kalorienschätzung völlig ausreichend.
+# Reihenfolge = Priorität. Flash-Lite steht direkt hinter dem Hauptmodell: Es
+# ist kaum ausgelastet und antwortet in 1–3 s, während 3.7 und 3.6 meist
+# gleichzeitig mit 3.8 überlastet sind (gemessen 2026-12-19: 3.8 Timeout,
+# 3.7 503, 3.6 16 s, 3.5-flash-lite 1–3 s). Stand es ganz hinten, kam es nach
+# zwei hängenden Modellen nie dran (Ausfälle am 11. und 24.11.2026).
 # Die 2.5er-Modelle stehen neuen Konten nicht mehr offen (404), deshalb nur 3.x.
 GEMINI_FALLBACK_MODELS = [
     m.strip()
     for m in os.environ.get(
-        "GEMINI_FALLBACK_MODELS", "gemini-3.7-flash,gemini-3.6-flash,gemini-3.5-flash-lite"
+        "GEMINI_FALLBACK_MODELS", "gemini-3.5-flash-lite,gemini-3.7-flash,gemini-3.6-flash"
     ).split(",")
     if m.strip() and m.strip() != GEMINI_MODEL
 ]
@@ -82,7 +89,12 @@ _thinking_enabled = os.environ.get("AI_THINKING", "").strip().lower() != "off"
 # statt JSON und kann nur "Da ist etwas schiefgelaufen" anzeigen. TOTAL_DEADLINE
 # gilt deshalb für alle Versuche zusammen; ein zweiter Versuch bekommt nur die
 # Restzeit und findet gar nicht statt, wenn sie zu knapp ist.
-REQUEST_TIMEOUT = 30.0
+# REQUEST_TIMEOUT gilt pro Modell und ist bewusst kurz: Ein überlastetes Modell
+# antwortet oft gar nicht statt mit 503, und mit 30 s pro Versuch fraß ein
+# einziges hängendes Modell den Großteil der Frist. Mit 15 s ist Flash-Lite
+# (zweites in der Liste) spätestens nach 15 s dran. Gesunde Antworten kommen
+# deutlich schneller (Schätzung und Einschätzung je 1–8 s).
+REQUEST_TIMEOUT = 15.0
 TOTAL_DEADLINE = 50.0
 MIN_RETRY_TIME = 8.0
 # Wie oft die Modellliste innerhalb der Frist durchlaufen wird. Zwischen den

@@ -223,9 +223,10 @@ Standardmäßig wird `gemini-3.8-flash` verwendet; der Free Tier erlaubt dafür
 einige hundert Anfragen pro Tag, was für ein privates Tagebuch weit reicht.
 
 Im Free Tier ist das neueste Modell zu Stoßzeiten oft überlastet („high
-demand"). Die App weicht dann automatisch auf `gemini-3.7-flash`,
-`gemini-3.6-flash` und `gemini-3.5-flash-lite` aus; im Log steht, welches
-Modell geantwortet hat. Wer das von vornherein vermeiden will, wählt in der
+demand") oder antwortet gar nicht. Die App wartet deshalb höchstens 15 s pro
+Modell und weicht dann automatisch auf `gemini-3.5-flash-lite`,
+`gemini-3.7-flash` und `gemini-3.6-flash` aus; im Log steht, welches Modell
+geantwortet hat. Wer das von vornherein vermeiden will, wählt in der
 `.env` direkt ein Modell mit weniger Andrang und dem großzügigsten Kontingent:
 
 ```
@@ -263,7 +264,7 @@ wichtigsten:
 |---|---|---|
 | `GEMINI_API_KEY` | – | Pflicht |
 | `GEMINI_MODEL` | `gemini-3.8-flash` | Modell für Schätzung und Einschätzung |
-| `GEMINI_FALLBACK_MODELS` | `gemini-3.7-flash,gemini-3.6-flash,gemini-3.5-flash-lite` | Ausweichmodelle, wenn das Hauptmodell überlastet oder am Limit ist |
+| `GEMINI_FALLBACK_MODELS` | `gemini-3.5-flash-lite,gemini-3.7-flash,gemini-3.6-flash` | Ausweichmodelle, wenn das Hauptmodell überlastet oder am Limit ist |
 | `AI_THINKING` | an | `off` schaltet die Denkstufe des Modells ab |
 | `ADMIN_EMAILS` | leer | Kommaliste der Admin-Konten; nur diese können in den Einstellungen Claude wählen |
 | `ANTHROPIC_API_KEY` | – | Nötig, damit Admins Claude nutzen können |
