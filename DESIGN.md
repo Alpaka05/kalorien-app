@@ -167,7 +167,9 @@ iOS Safari zooms in on tap and never zooms back. Gesture zoom is switched off on
   sidebar element dissolves (`display: contents`), only its bar stays.
 - **Desktop (≥ 960px):** a fixed sidebar on the left — logo and title, the group label
   "Bereiche", the three areas as 38px rows (active and hover on Muted), and at the
-  bottom CSV export and the account (click logs out). Up to 1280px it is a 64px rail with
+  bottom CSV export and the account: the email as plain text, with an exit icon button to
+  its right that fades in on hover or focus (always shown without hover, and alone in the
+  64px rail), so clicking the email never signs out. Up to 1280px it is a 64px rail with
   icons only; above that 248px with labels. The panel icon in the header overrides
   either default and is remembered per device (`data-sidebar`, set by `theme.js` before
   first paint so the bar never jumps). The narrow form is a container query on the
